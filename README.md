@@ -1,57 +1,62 @@
-# Company Global Skill: `low-cost-doc-writer`
+# Company Global AI Skills (`ai-global-skills`)
 
-A unified, cross-platform AI skill package for **Claude Code**, **Gemini CLI**, **Google Antigravity**, and **OpenAI Codex CLI**.
-
-Whenever an engineer asks an agent to create, update, format, or summarize documentation (`*.md`, `README.md`, specs, changelogs, API docs, runbooks), the primary frontier model prepares a short bullet brief and **delegates the actual prose writing to a lower-cost model** (`flash` / `flash_lite`, `haiku`, or `gpt-5-mini`).
+Unified, cross-platform global skills for **Claude Code**, **Gemini CLI**, **Google Antigravity**, and **OpenAI Codex CLI**.
 
 ---
 
-## How Each Tool Executes It
+## Included Global Skills
 
-| Tool | Global Skill Path | Companion Subagent | Low-Cost Model Used |
-| :--- | :--- | :--- | :--- |
-| **Antigravity** | `~/.gemini/config/skills/low-cost-doc-writer/` | Runtime `define_subagent` + `invoke_subagent` | `flash` or `flash_lite` |
-| **Claude Code** | `~/.claude/skills/low-cost-doc-writer/` | `~/.claude/agents/doc-writer.md` | `haiku` |
-| **Gemini CLI** | `~/.gemini/skills/low-cost-doc-writer/` | `~/.gemini/agents/doc_writer.md` | `gemini-2.5-flash` |
-| **OpenAI Codex** | `~/.codex/skills/low-cost-doc-writer/` | `~/.codex/agents/doc-writer.toml` | `gpt-5-mini` (low effort) |
-| **Universal** | `~/.agents/skills/low-cost-doc-writer/` | — | Cross-agent standard |
+| Skill Name | Purpose | Agents Supported |
+| :--- | :--- | :--- |
+| **`low-cost-doc-writer`** | Routes documentation writing, formatting, and summarization (`*.md`, `README.md`, specs, changelogs, API docs) to a lower-cost subagent model (`flash` / `flash_lite`, `haiku`, `gpt-5-mini`) while keeping reasoning in the primary session. | Antigravity, Claude Code, Gemini CLI, Codex |
+| **`review-implementer`** | **2-Agent Coworking Protocol:** Coordinates two independent agents as `implementer` ↔ `reviewer` across $N$ iterative rounds via a shared `CURRENT_DOER.md` atomic turn-lock file and versioned `v0..vN` reviews/responses. | Antigravity, Claude Code, Gemini CLI, Codex |
+| **`review-implementer-tester`** | **3-Agent Coworking Protocol:** Coordinates three independent agents across a `implementer` → `tester` → `reviewer` quality ring per round via `CURRENT_DOER.md`, ensuring independent empirical testing before peer review. | Antigravity, Claude Code, Gemini CLI, Codex |
 
 ---
 
-## 1-Command Company Rollout
+## 1-Command Company Global Install
 
-Commit this `company-global-skills` folder to a shared internal Git repo (e.g., `company-ai-skills`) and have developers run the installer once on their workstation:
+Clone once and run `--symlink` so any future `git pull` updates **all skills across all 4 tools** automatically:
 
 ### macOS / Linux
 ```bash
-chmod +x ./scripts/install-global.sh
-
-# Recommended: install skill + subagent profiles + global always-on reminder rule
-./scripts/install-global.sh --symlink --with-global-rules
-
-# Or copy files instead of symlinking (best if installing from a shared drive / zip):
-./scripts/install-global.sh --copy --with-global-rules
+git clone https://github.com/lixinsbgtf/ai-global-skills.git ~/.ai-global-skills
+~/.ai-global-skills/scripts/install-global.sh --symlink --with-global-rules
 ```
+*(Or use `--copy` instead of `--symlink` if installing from a zip or shared network drive.)*
 
 ### Windows (PowerShell)
 ```powershell
-.\scripts\install-global.ps1 -WithGlobalRules
+git clone https://github.com/lixinsbgtf/ai-global-skills.git "$HOME\.ai-global-skills"
+& "$HOME\.ai-global-skills\scripts\install-global.ps1" -WithGlobalRules
 ```
 
 ---
 
-## Optional: Per-Repo Workspace Installation (Zero Machine Setup)
+## How to Use the Multi-Agent Cowork Skills
 
-If you also want a specific Git repository to enforce this automatically for contributors who haven't run the global installer yet, copy `skills/low-cost-doc-writer` into `.agents/skills/low-cost-doc-writer/` at the root of that repo and include `rules/doc-routing-rule.md` inside the repo's `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`.
+### Option A: 2-Agent (`review-implementer` — e.g., Antigravity + Claude Code)
+1. **In Agent 1 (Implementer):**
+   > *"Use `review-implementer` as `implementer` for 3 rounds to design/build X."*
+2. **In Agent 2 (Reviewer):**
+   > *"Use `review-implementer` as `reviewer`—check `CURRENT_DOER.md` and run your review round."*
+
+### Option B: 3-Agent (`review-implementer-tester` — e.g., Antigravity + Codex + Claude Code)
+1. **In Agent 1 (Implementer):**
+   > *"Use `review-implementer-tester` as `implementer` for 3 rounds on feature X."*
+2. **In Agent 2 (Tester):**
+   > *"Use `review-implementer-tester` as `tester`—check `CURRENT_DOER.md`, run empirical tests, and write `tests/test_report_v1.md`."*
+3. **In Agent 3 (Reviewer):**
+   > *"Use `review-implementer-tester` as `reviewer`—audit both the implementation and `tests/test_report_v1.md`, write `reviews/review_v1.md`, and advance `CURRENT_DOER.md`."*
 
 ---
 
-## Package Contents
+## Global Paths Configured Automatically
 
-- `skills/low-cost-doc-writer/SKILL.md` — Core progressive-disclosure skill compatible with all 4 tools, including anti-recursion guardrails (`[DIRECT_DOC_WORKER]`).
-- `skills/low-cost-doc-writer/references/agent-delegation-matrix.md` — Detailed prompt handoff template and platform-specific model mappings.
-- `agents/claude/doc-writer.md` — Claude Code subagent pinned to `haiku`.
-- `agents/gemini/doc_writer.md` — Gemini CLI subagent pinned to `gemini-2.5-flash`.
-- `agents/codex/doc-writer.toml` — Codex CLI worker role pinned to `gpt-5-mini`.
-- `rules/doc-routing-rule.md` — Optional 2-bullet always-on policy snippet for global `GEMINI.md`, `CLAUDE.md`, and `AGENTS.md`.
-- `scripts/install-global.sh` & `scripts/install-global.ps1` — Idempotent global installers for macOS, Linux, and Windows.
+| Tool | Global Skills Directory | Companion Low-Cost Subagent |
+| :--- | :--- | :--- |
+| **Antigravity** | `~/.gemini/config/skills/<skill-name>/` | Runtime `define_subagent` + `invoke_subagent` (`flash` / `flash_lite`) |
+| **Claude Code** | `~/.claude/skills/<skill-name>/` | `~/.claude/agents/doc-writer.md` (`haiku`) |
+| **Gemini CLI** | `~/.gemini/skills/<skill-name>/` | `~/.gemini/agents/doc_writer.md` (`gemini-2.5-flash`) |
+| **OpenAI Codex** | `~/.codex/skills/<skill-name>/` | `~/.codex/agents/doc-writer.toml` (`gpt-5-mini`) |
+| **Universal** | `~/.agents/skills/<skill-name>/` | Cross-agent standard |

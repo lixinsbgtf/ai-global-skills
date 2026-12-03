@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Company Global Skill Installer for:
+# Company Global Skills Installer for:
 #   - Antigravity (~/.gemini/config/skills/)
 #   - Gemini CLI  (~/.gemini/skills/ + ~/.gemini/agents/)
 #   - Claude Code (~/.claude/skills/ + ~/.claude/agents/)
 #   - OpenAI Codex (~/.codex/skills/ + ~/.codex/agents/)
 #   - Universal   (~/.agents/skills/)
+#
+# Installs ALL skills found under ./skills/*/ automatically.
 #
 # Usage:
 #   ./scripts/install-global.sh [--copy | --symlink] [--with-global-rules]
@@ -32,8 +34,6 @@ done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-SKILL_NAME="low-cost-doc-writer"
-SKILL_SRC="$ROOT_DIR/skills/$SKILL_NAME"
 
 install_dir() {
   local src="$1"
@@ -86,19 +86,23 @@ append_rule_idempotent() {
   echo "  [updated] Appended doc-routing rule to $target_file"
 }
 
-echo "Installing '$SKILL_NAME' globally ($MODE mode)..."
-
-# 1. Install SKILL.md package across all 4 tools + universal ~/.agents/skills
-SKILL_TARGETS=(
-  "$HOME/.agents/skills/$SKILL_NAME"
-  "$HOME/.gemini/config/skills/$SKILL_NAME"
-  "$HOME/.gemini/skills/$SKILL_NAME"
-  "$HOME/.claude/skills/$SKILL_NAME"
-  "$HOME/.codex/skills/$SKILL_NAME"
+SKILL_BASES=(
+  "$HOME/.agents/skills"
+  "$HOME/.gemini/config/skills"
+  "$HOME/.gemini/skills"
+  "$HOME/.claude/skills"
+  "$HOME/.codex/skills"
 )
 
-for target in "${SKILL_TARGETS[@]}"; do
-  install_dir "$SKILL_SRC" "$target"
+# 1. Install every skill directory in ./skills/*/ across all 4 tools + ~/.agents/skills
+for skill_src in "$ROOT_DIR"/skills/*/; do
+  [[ -f "${skill_src}SKILL.md" ]] || continue
+  skill_src="${skill_src%/}"
+  skill_name="$(basename "$skill_src")"
+  echo "Installing skill '$skill_name' globally ($MODE mode)..."
+  for base in "${SKILL_BASES[@]}"; do
+    install_dir "$skill_src" "$base/$skill_name"
+  done
 done
 
 # 2. Install low-cost companion subagent profiles
@@ -118,4 +122,4 @@ if [[ "$WITH_RULES" == "true" ]]; then
 fi
 
 echo ""
-echo "Done! '$SKILL_NAME' is now available globally in Antigravity, Gemini CLI, Claude Code, and Codex."
+echo "Done! All company global skills are now available in Antigravity, Gemini CLI, Claude Code, and Codex."
