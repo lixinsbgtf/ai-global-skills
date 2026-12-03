@@ -1,0 +1,3 @@
+## Company Policy: Low-Cost Model Routing for Documentation
+- Whenever creating, summarizing, formatting, or substantially updating (>15 lines) documentation files (`*.md`, `README*`, specs, runbooks, changelogs, API docs), activate the `low-cost-doc-writer` skill and delegate the writing to a lower-cost subagent model (`flash` / `flash_lite` in Antigravity & Gemini, `haiku` in Claude Code, `gpt-5-mini` in Codex) using a compact bullet brief instead of writing full prose with the primary frontier model.
+- Exception: If you are already running inside a delegated documentation subagent (`[DIRECT_DOC_WORKER]`) or making a trivial ≤15-line edit, write the file directly without delegating.
